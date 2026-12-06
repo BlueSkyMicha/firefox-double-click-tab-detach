@@ -1,0 +1,10 @@
+*.bak
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 测试/打包临时目录
+__loader-test/
+chrome-loader-install/
