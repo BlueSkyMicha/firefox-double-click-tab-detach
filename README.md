@@ -12,7 +12,7 @@
 ## 工作原理
 
 - 在标签栏上捕获 `dblclick`，定位被双击的 `.tabbrowser-tab`
-- 普通窗口且有多个标签时调用 `gBrowser.replaceTabsWithWindow(tab)` 分离；新窗口标记来源窗口后调用 `window.restore()` 取消最大化（浏览器自带的“标签分离”会跟随母窗口的最大化状态）
+- 普通窗口且有多个标签时调用 `gBrowser.replaceTabsWithWindow(tab, options)` 分离；浏览器自带的“标签分离”会让新窗口跟随母窗口的最大化状态，所以母窗口最大化时把居中后的 `width`/`height` 作为窗口 features 传进去，新窗口从第一帧起就是普通尺寸（事后 `restore()` 总会晚一帧，看起来就是先最大化再缩回）
 - 分离窗口再次双击时，用 `Tabbrowser.adoptTab()` 把每个标签逐个迁回来源窗口，再关闭分离窗口
 
 ## 安装（Windows）

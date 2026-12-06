@@ -1,38 +1,66 @@
 // ==UserScript==
 // @name         Double-click tab: detach / merge back
-// @description  Double-click a tab to move it into its own non-maximized window. Double-click a tab inside a detached window (even a single-tab one) to merge that window back into the window it came from.
-// @version      1.3
+// @description  Double-click a tab to move it into its own normal-sized window. Double-click a tab inside a detached window (even a single-tab one) to merge that window back into the window it came from.
+// @version      1.4
+// @compatibility  Firefox 161
 // ==/UserScript==
 
 (function () {
   "use strict";
 
   const TAB_SELECTOR = ".tabbrowser-tab";
+  const LOG_PREFIX = "[double-click-tab-detach]";
 
   /**
-   * A window opened with gBrowser.replaceTabsWithWindow() inherits the
-   * maximized state of its opener. Put it back into normal state.
+   * Firefox opens a detached-tab window in the same window state as its
+   * opener, and it does so natively (BrowserWindowTracker.openWindow() even
+   * adds "suppressanimation" for a maximized opener). Restoring afterwards is
+   * therefore always at least one frame late, which shows up as a maximized
+   * window that shrinks about a second later.
+   *
+   * Passing width/height through replaceTabsWithWindow() makes the new window
+   * open normal-sized from its very first frame, so no restore is needed.
    */
-  function unmaximize(win) {
-    const apply = () => {
-      try {
-        if (win.closed) {
-          return;
-        }
-        if (
-          win.windowState === win.STATE_MAXIMIZED &&
-          typeof win.restore === "function"
-        ) {
-          win.restore();
-        }
-      } catch (ex) {
-        // The window may not be fully initialized yet; the next attempt will run.
-      }
+  function detachGeometry() {
+    const screen = window.screen || {};
+    const availWidth = screen.availWidth || screen.width || 1280;
+    const availHeight = screen.availHeight || screen.height || 800;
+    const width = Math.max(720, Math.min(1280, Math.round(availWidth * 0.7)));
+    const height = Math.max(500, Math.min(900, Math.round(availHeight * 0.7)));
+    return {
+      left: Math.round((availWidth - width) / 2),
+      top: Math.round((availHeight - height) / 2),
+      width,
+      height,
     };
+  }
 
-    apply();
-    win.addEventListener("load", apply, { once: true });
-    setTimeout(apply, 800);
+  function restoreIfMaximized(win) {
+    try {
+      if (
+        !win.closed &&
+        win.windowState === win.STATE_MAXIMIZED &&
+        typeof win.restore === "function"
+      ) {
+        win.restore();
+      }
+    } catch (ex) {
+      // Window not ready yet; the next attempt will run.
+    }
+  }
+
+  /**
+   * Safety net in case a future/older Firefox ignores the geometry features:
+   * restore as soon as the window has painted once.
+   */
+  function ensureNotMaximized(win) {
+    if (win.windowState !== win.STATE_MAXIMIZED) {
+      return;
+    }
+    win.addEventListener("MozAfterPaint", () => restoreIfMaximized(win), {
+      once: true,
+    });
+    setTimeout(() => restoreIfMaximized(win), 800);
   }
 
   /**
@@ -56,7 +84,7 @@
       if (!moved) {
         // Firefox refused to hand the tab over (rare). Keep the window alive
         // instead of silently destroying the remaining tabs.
-        console.error("[double-click-tab-detach] could not move tab:", tab.label);
+        console.error(LOG_PREFIX, "could not move tab:", tab.label);
         return true;
       }
       if (tab === selected) {
@@ -108,7 +136,7 @@
       try {
         mergeIntoParent(window);
       } catch (ex) {
-        console.error("[double-click-tab-detach] merge failed:", ex);
+        console.error(LOG_PREFIX, "merge failed:", ex);
       }
       return;
     }
@@ -123,14 +151,18 @@
     event.stopPropagation();
 
     try {
-      // Takes the context tab and honors the current multi-selection.
-      const win = gBrowser.replaceTabsWithWindow(tab);
+      // Takes the context tab and honors the current multi-selection. The
+      // options are serialized into the new window's feature string, so a
+      // maximized opener still yields a normal-sized window from frame one.
+      const options =
+        window.windowState === window.STATE_MAXIMIZED ? detachGeometry() : {};
+      const win = gBrowser.replaceTabsWithWindow(tab, options);
       if (win) {
         win.__detachParent = window;
-        unmaximize(win);
+        ensureNotMaximized(win);
       }
     } catch (ex) {
-      console.error("[double-click-tab-detach] detach failed:", ex);
+      console.error(LOG_PREFIX, "detach failed:", ex);
     }
   }
 
