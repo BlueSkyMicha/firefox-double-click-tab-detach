@@ -83,5 +83,5 @@ To remove the loader as well, delete:
 
 ## License & Credits
 
-- `chrome/utils/` and `program/` come from [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) (by MrOtherGuy, version 0.10.16) and are licensed under **MPL-2.0**; the full license text is in `third-party/fx-autoconfig/LICENSE`, and the file list and fetch date are in `SOURCE.md` in the same directory
-- `chrome/JS/double-click-tab-detach.uc.js` is this repository's own script and currently carries no open-source license; if you want others to freely use, modify, and redistribute it, consider adding one (MIT or MPL-2.0 both work)
+- This repository's own content (`chrome/JS/double-click-tab-detach.uc.js`, `install-windows.ps1`, the README files, etc.) is licensed under **MIT**; see [`LICENSE`](LICENSE) at the repository root for the full text
+- `chrome/utils/` and `program/` come from [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) (by MrOtherGuy, version 0.10.16) and remain under **MPL-2.0**; they are not covered by the MIT license. The full license text is in `third-party/fx-autoconfig/LICENSE`, and the file list and fetch date are in `SOURCE.md` in the same directory

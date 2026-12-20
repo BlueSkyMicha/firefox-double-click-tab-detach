@@ -83,5 +83,5 @@
 
 ## 许可证与来源
 
-- `chrome/utils/` 与 `program/` 取自 [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig)（作者 MrOtherGuy，版本 0.10.16），采用 **MPL-2.0**，许可证全文见 `third-party/fx-autoconfig/LICENSE`，文件清单与抓取日期见同目录 `SOURCE.md`
-- `chrome/JS/double-click-tab-detach.uc.js` 为本仓库脚本，目前未附加开源许可证；如果希望别人能自由使用、修改和再分发，建议补充一个许可证（MIT 或 MPL-2.0 都可以）
+- 本仓库自己的内容（`chrome/JS/double-click-tab-detach.uc.js`、`install-windows.ps1`、README 等）采用 **MIT** 许可证，全文见根目录 [`LICENSE`](LICENSE)
+- `chrome/utils/` 与 `program/` 取自 [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig)（作者 MrOtherGuy，版本 0.10.16），仍采用 **MPL-2.0**，不在 MIT 许可范围内；许可证全文见 `third-party/fx-autoconfig/LICENSE`，文件清单与抓取日期见同目录 `SOURCE.md`
