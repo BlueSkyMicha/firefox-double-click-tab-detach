@@ -1,3 +1,5 @@
+[English](README.en.md) | 简体中文
+
 # Firefox 双击标签分离窗口（可合并回原窗口）
 
 一个 [userChrome.js](https://github.com/MrOtherGuy/fx-autoconfig) 脚本：双击标签页把它分离成一个**普通（不最大化）窗口**；在分离出来的窗口里双击任意标签（哪怕窗口里只剩一个标签），整个窗口**合并回来源窗口**，标签顺序和当前选中项都会保留。
